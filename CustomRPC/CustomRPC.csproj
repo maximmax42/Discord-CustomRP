@@ -1290,4 +1290,7 @@ powershell -ExecutionPolicy RemoteSigned .\AppSecret.ps1 post</PostBuildEvent>
     <PreBuildEvent>cd $(ProjectDir)
 powershell -ExecutionPolicy RemoteSigned .\AppSecret.ps1 pre</PreBuildEvent>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CustomRPC.Core\CustomRPC.Core.csproj" />
+  </ItemGroup>
 </Project>
