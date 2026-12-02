@@ -1,8 +1,8 @@
 ﻿using System;
 
-namespace CustomRPC
+namespace CustomRPC.Core
 {
-    internal static class VersionHelper
+    public static class VersionHelper
     {
         /// <summary>
         /// Helper class to get a proper version object.

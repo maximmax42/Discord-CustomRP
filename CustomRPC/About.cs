@@ -1,4 +1,5 @@
-﻿using System.Windows.Forms;
+﻿using CustomRPC.Core;
+using System.Windows.Forms;
 
 namespace CustomRPC
 {

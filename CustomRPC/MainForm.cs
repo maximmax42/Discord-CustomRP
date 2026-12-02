@@ -1,5 +1,4 @@
-﻿using CommonMark;
-using CustomRPC.Core;
+﻿using CustomRPC.Core;
 using DiscordRPC;
 using DiscordRPC.Helper;
 using Microsoft.AppCenter.Analytics;
@@ -77,10 +76,6 @@ namespace CustomRPC
         /// </summary>
         Properties.Settings settings = Properties.Settings.Default;
 
-        /// <summary>
-        /// GitHub client used for fetching all the releases of the app.
-        /// </summary>
-        GitHubClient githubClient = new GitHubClient(new ProductHeaderValue("CustomRP"));
         /// <summary>
         /// Latest release of the app available for downloading.
         /// </summary>
@@ -506,7 +501,7 @@ namespace CustomRPC
             // Fetching all releases
             try
             {
-                releases = await githubClient.Repository.Release.GetAll("maximmax42", "Discord-CustomRP");
+                releases = await UpdateChecker.FetchReleases();
                 latestRelease = releases[0];
             }
             catch (Exception e)
@@ -527,30 +522,8 @@ namespace CustomRPC
 
             if (current.CompareTo(latest) < 0) // If update is available...
             {
-                var changelogBuilder = new System.Text.StringBuilder(); // ...build the changelog...
-
-                foreach (var release in releases)
-                {
-                    Version releaseVer = VersionHelper.GetVersion(release.TagName);
-
-                    if (releaseVer.Equals(current))
-                        break;
-
-                    var releaseBodyArr = release.Body.Split("\r\n".ToCharArray());
-                    var releaseBody = "";
-
-                    // Removing 1st ("Changes:") and 2 last lines (description to exe and zip files) from the changelog
-                    for (int i = 1; i < releaseBodyArr.Length - 3; i++)
-                    {
-                        releaseBody += releaseBodyArr[i] + "\r\n";
-                    }
-
-                    changelogBuilder
-                        .Append("<h3>" + release.Name + "</h3>")
-                        .Append(CommonMarkConverter.Convert(releaseBody.Trim()));
-                }
-
-                string changelog = changelogBuilder.ToString();
+                // ...build the changelog...
+                string changelog = UpdateChecker.BuildChangelog(releases, current);
 
                 downloadUpdateToolStripMenuItem.Visible = true; // ...activate the "Download update" button...
                 MaximizeFromTray(); // ...make sure the app window is shown if it was minimized...

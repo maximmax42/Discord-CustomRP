@@ -12,4 +12,13 @@
     </Reference>
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="CommonMark.NET">
+      <Version>0.15.1</Version>
+    </PackageReference>
+    <PackageReference Include="Octokit">
+      <Version>14.0.0</Version>
+    </PackageReference>
+  </ItemGroup>
+
 </Project>

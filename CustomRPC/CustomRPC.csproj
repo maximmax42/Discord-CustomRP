@@ -123,7 +123,6 @@
     </Compile>
     <Compile Include="TimestampFileLogger.cs" />
     <Compile Include="Utils.cs" />
-    <Compile Include="VersionHelper.cs" />
     <Compile Include="UpdatePrompt.cs">
       <SubType>Form</SubType>
     </Compile>
