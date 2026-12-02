@@ -877,8 +877,8 @@ namespace CustomRPC.Core
             LanguageProgress["bg"] = "93.28";
             LanguageProgress["my"] = "90.76";
             LanguageProgress["ca"] = "90.76";
-            LanguageProgress["zh-hans"] = "99.16";
-            LanguageProgress["zh-hant"] = "99.16";
+            LanguageProgress["zh-hans"] = "100";
+            LanguageProgress["zh-hant"] = "100";
             LanguageProgress["hr"] = "99.16";
             LanguageProgress["cs"] = "99.16";
             LanguageProgress["da"] = "82.35";

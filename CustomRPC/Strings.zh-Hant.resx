@@ -210,4 +210,7 @@
   <data name="presenceTypeCompeting" xml:space="preserve">
     <value>競爭</value>
   </data>
+  <data name="errorFetchingAssets" xml:space="preserve">
+    <value>無法獲得資料。</value>
+  </data>
 </root>
