@@ -6,4 +6,10 @@
     <AssemblyName>CustomRPC.Core</AssemblyName>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Reference Include="DiscordRPC">
+      <HintPath>..\CustomRPC\DiscordRPC.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
 </Project>

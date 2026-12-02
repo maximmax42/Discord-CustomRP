@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Preset xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <ID>123456789012345678</ID>
+  <Type>0</Type>
+  <Display>0</Display>
+  <Name>Test</Name>
+  <Details>Hello</Details>
+  <DetailsURL />
+  <State>Testing</State>
+  <StateURL />
+  <PartySize>1</PartySize>
+  <PartyMax>4</PartyMax>
+  <Timestamps>2</Timestamps>
+  <CustomTimestamp>2026-01-02T03:04:05</CustomTimestamp>
+  <CustomTimestampEndEnabled>true</CustomTimestampEndEnabled>
+  <CustomTimestampEnd>2026-01-02T04:04:05</CustomTimestampEnd>
+  <LargeKey>largekey</LargeKey>
+  <LargeText>Large</LargeText>
+  <LargeURL />
+  <SmallKey>smallkey</SmallKey>
+  <SmallText>Small</SmallText>
+  <SmallURL />
+  <Button1Text>Button One</Button1Text>
+  <Button1URL>https://example.com/one</Button1URL>
+  <Button2Text>Button Two</Button2Text>
+  <Button2URL>https://example.com/two</Button2URL>
+</Preset>
