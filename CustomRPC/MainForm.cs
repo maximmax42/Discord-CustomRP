@@ -13,7 +13,6 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using System.Xml.Serialization;
 using Application = System.Windows.Forms.Application;
@@ -745,16 +744,10 @@ namespace CustomRPC
             // Add ZWS character if details or state textboxes start a no-break space character
             foreach (var paramBox in new[] { textBoxDetails, textBoxState })
             {
-                if (paramBox.Text.StartsWith(U00A0) && paramBox.Text.Length < paramBox.MaxLength)
-                    paramBox.Text = paramBox.Text.Insert(0, U200B);
-                // In case it doesn't fit but there's at least 2 space symbols, we can replace one of them with the zws
-                else if (paramBox.Text.StartsWith(U00A0 + U00A0))
-                    paramBox.Text = U200B + paramBox.Text.Substring(1);
-                // In case it still doesn't fit, why would you even use spaces then, 128 characters is a long string
+                paramBox.Text = PresenceHelpers.ApplyZwsRule(paramBox.Text, paramBox.MaxLength);
             }
 
-            if (settings.partySize > settings.partyMax)
-                settings.partyMax = settings.partySize;
+            (settings.partySize, settings.partyMax) = PresenceHelpers.ClampParty(settings.partySize, settings.partyMax);
 
             settings.detailsURL = settings.detailsURL.Trim();
             settings.stateURL = settings.stateURL.Trim();
@@ -800,29 +793,8 @@ namespace CustomRPC
             }
             */
 
-            string ProcessURL(string url, int maxLength)
-            {
-                if (string.IsNullOrEmpty(url))
-                    return url;
-
-                if (!url.Contains("://"))
-                    url = "https://" + url;
-
-                try
-                {
-                    if (Uri.TryCreate(url, UriKind.Absolute, out tempUri))
-                        url = tempUri.AbsoluteUri.Replace(tempUri.Host, tempUri.IdnHost);
-                }
-                catch
-                {
-                    // Sometimes TryCreate throws errors, even when it's not supposed to, so we can just let it fail quietly
-                }
-
-                return url.Substring(0, Math.Min(maxLength, url.Length));
-            }
-
-            settings.detailsURL = ProcessURL(settings.detailsURL, textBoxDetailsURL.MaxLength);
-            settings.stateURL = ProcessURL(settings.stateURL, textBoxStateURL.MaxLength);
+            settings.detailsURL = PresenceHelpers.ProcessURL(settings.detailsURL, textBoxDetailsURL.MaxLength);
+            settings.stateURL = PresenceHelpers.ProcessURL(settings.stateURL, textBoxStateURL.MaxLength);
 
             try
             {
@@ -836,25 +808,11 @@ namespace CustomRPC
                 return false;
             }
 
-            string Proxify(string key)
-            {
-                if (key != null)
-                    return Regex.Replace(key, @"//((cdn)|(media))\.discordapp\.((com)|(net))/", "//customrp.xyz/proxy/");
-
-                return key;
-            };
-
             try
             {
-                // Thank you Discord, very cool
-                bool IsMpExternalStringOverLimit(Uri uri)
-                {
-                    return $"mp:external/43 characters that probably represent an id/{Uri.EscapeDataString(uri.Query)}/{uri.Scheme}/{(uri.IdnHost == "media.discordapp.net" ? "cdn.discordapp.com" : uri.IdnHost)}{uri.AbsolutePath}".Length > 256;
-                }
-
                 if (Uri.TryCreate(settings.smallKey, UriKind.Absolute, out tempUri))
                 {
-                    if (IsMpExternalStringOverLimit(tempUri))
+                    if (PresenceHelpers.IsMpExternalStringOverLimit(tempUri))
                         throw new ArgumentException("Small");
 
                     settings.smallKey = tempUri.AbsoluteUri.Replace(tempUri.Host, tempUri.IdnHost);
@@ -862,21 +820,21 @@ namespace CustomRPC
 
                 if (Uri.TryCreate(settings.largeKey, UriKind.Absolute, out tempUri))
                 {
-                    if (IsMpExternalStringOverLimit(tempUri))
+                    if (PresenceHelpers.IsMpExternalStringOverLimit(tempUri))
                         throw new ArgumentException("Large");
 
                     settings.largeKey = tempUri.AbsoluteUri.Replace(tempUri.Host, tempUri.IdnHost);
                 }
 
-                settings.largeURL = ProcessURL(settings.largeURL, textBoxLargeURL.MaxLength);
-                settings.smallURL = ProcessURL(settings.smallURL, textBoxSmallURL.MaxLength);
+                settings.largeURL = PresenceHelpers.ProcessURL(settings.largeURL, textBoxLargeURL.MaxLength);
+                settings.smallURL = PresenceHelpers.ProcessURL(settings.smallURL, textBoxSmallURL.MaxLength);
 
                 rp.Assets = new Assets()
                 {
-                    LargeImageKey = Proxify(settings.largeKey),
+                    LargeImageKey = PresenceHelpers.Proxify(settings.largeKey),
                     LargeImageText = settings.largeText,
                     LargeImageUrl = settings.largeURL,
-                    SmallImageKey = Proxify(settings.smallKey),
+                    SmallImageKey = PresenceHelpers.Proxify(settings.smallKey),
                     SmallImageText = settings.smallText,
                     SmallImageUrl = settings.smallURL,
                 };
@@ -897,8 +855,8 @@ namespace CustomRPC
 
             buttonsList.Clear();
 
-            settings.button1URL = ProcessURL(settings.button1URL, textBoxButton1URL.MaxLength);
-            settings.button2URL = ProcessURL(settings.button2URL, textBoxButton2URL.MaxLength);
+            settings.button1URL = PresenceHelpers.ProcessURL(settings.button1URL, textBoxButton1URL.MaxLength);
+            settings.button2URL = PresenceHelpers.ProcessURL(settings.button2URL, textBoxButton2URL.MaxLength);
 
             Utils.SaveSettings();
 
@@ -927,40 +885,11 @@ namespace CustomRPC
 
             rp.Buttons = buttonsList.ToArray();
 
-            switch ((TimestampType)settings.timestamps)
-            {
-                case TimestampType.SinceLastConnection: rp.Timestamps = new Timestamps(timestampConnected); break;
-                case TimestampType.SinceStartup: rp.Timestamps = new Timestamps(timestampStarted); break;
-                case TimestampType.SincePresenceUpdate: rp.Timestamps = Timestamps.Now; break;
-                case TimestampType.LocalTime:
-                    rp.Timestamps = new Timestamps(DateTime.UtcNow.Subtract(new TimeSpan(DateTime.Now.Hour, DateTime.Now.Minute, DateTime.Now.Second)));
-                    localTimeTimer.Interval = DateTime.Today.AddDays(1).AddSeconds(5).Subtract(DateTime.Now).TotalMilliseconds;
-                    break;
-                case TimestampType.Custom:
-                    DateTime customTimestampStart = dateTimePickerTimestampStart.Value.ToUniversalTime();
-                    DateTime customTimestampEnd = dateTimePickerTimestampEnd.Value.ToUniversalTime();
-                    /* Not needed anymore
-                    /// I must apologize preemptively for this monster of an if-statement
-                    /// Timestamps before 2001-09-09 01:46:40 UTC only work if you have a "dumb" presence (the one that only has ID,
-                    /// timestamp and small image fields set)
-                    /// Technically, it doesn't even matter what date you put in the rich presence timestamp, since it only shows the hours
-                    /// since/to the timestamp
-                    if (customTimestampStart.CompareTo(new DateTime(2001, 9, 9, 1, 46, 40, DateTimeKind.Utc)) < 0 &&
-                        !(string.IsNullOrEmpty(settings.details) && string.IsNullOrEmpty(settings.state) && settings.partySize == 0 &&
-                        settings.partyMax == 0 && string.IsNullOrEmpty(settings.largeKey) && string.IsNullOrEmpty(settings.largeText) &&
-                        string.IsNullOrEmpty(settings.smallText) && string.IsNullOrEmpty(settings.button1Text) &&
-                        string.IsNullOrEmpty(settings.button1URL) && string.IsNullOrEmpty(settings.button2Text) &&
-                        string.IsNullOrEmpty(settings.button2URL)))
-                    {
-                        customTimestampStart = new DateTime(2002, 1, 1, customTimestampStart.Hour, customTimestampStart.Minute, customTimestampStart.Second, DateTimeKind.Utc);
-                    */
-                    if (checkBoxTimestampEnd.Checked)
-                        rp.Timestamps = new Timestamps(customTimestampStart, customTimestampEnd);
-                    else
-                        rp.Timestamps = customTimestampStart.CompareTo(DateTime.UtcNow) < 0
-                            ? new Timestamps(customTimestampStart) : new Timestamps(DateTime.UtcNow, customTimestampStart);
-                    break;
-            }
+            rp.Timestamps = PresenceHelpers.BuildTimestamps((TimestampType)settings.timestamps, timestampConnected, timestampStarted, dateTimePickerTimestampStart.Value, dateTimePickerTimestampEnd.Value, checkBoxTimestampEnd.Checked);
+
+            // The LocalTime timer side effect stays in the shell (PresenceHelpers must not touch timers)
+            if ((TimestampType)settings.timestamps == TimestampType.LocalTime)
+                localTimeTimer.Interval = DateTime.Today.AddDays(1).AddSeconds(5).Subtract(DateTime.Now).TotalMilliseconds;
 
             try
             {
