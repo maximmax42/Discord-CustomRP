@@ -749,32 +749,6 @@ namespace CustomRPC
 
             (settings.partySize, settings.partyMax) = PresenceHelpers.ClampParty(settings.partySize, settings.partyMax);
 
-            settings.detailsURL = settings.detailsURL.Trim();
-            settings.stateURL = settings.stateURL.Trim();
-            settings.largeKey = settings.largeKey.Trim();
-            settings.largeURL = settings.largeURL.Trim();
-            settings.smallKey = settings.smallKey.Trim();
-            settings.smallURL = settings.smallURL.Trim();
-            settings.button1URL = settings.button1URL.Trim();
-            settings.button2URL = settings.button2URL.Trim();
-
-            var rp = new RichPresence()
-            {
-                Name = settings.name,
-                Type = (ActivityType)settings.type,
-                StatusDisplay = (StatusDisplayType)settings.display,
-                Details = settings.details,
-                State = settings.state,
-                Party = new Party()
-                {
-                    ID = (settings.partySize > 0 && settings.partyMax > 0) ? "CustomRP" : "",
-                    Size = (int)settings.partySize,
-                    Max = (int)settings.partyMax
-                },
-            };
-
-            Uri tempUri;
-
             /* Unused
             string GetProcessedURL(Uri origUri)
             {
@@ -793,53 +767,47 @@ namespace CustomRPC
             }
             */
 
-            settings.detailsURL = PresenceHelpers.ProcessURL(settings.detailsURL, textBoxDetailsURL.MaxLength);
-            settings.stateURL = PresenceHelpers.ProcessURL(settings.stateURL, textBoxStateURL.MaxLength);
+            // The RichPresence assembly (normalization, party, URLs, assets, buttons) lives in
+            // CustomRPC.Core/PresenceBuilder.cs; the shell keeps the error handling and the
+            // settings write-back. The builder works on a copy of the preset and stamps the
+            // SetPresence phase of a failure (read back via PresenceBuilder.PhaseOf(e)), so each
+            // original catch block below keeps showing its own message.
+            RichPresence rp;
+            Preset normalized;
 
             try
             {
-                rp.DetailsUrl = settings.detailsURL;
-                rp.StateUrl = settings.stateURL;
+                (rp, normalized) = PresenceBuilder.BuildRichPresence(GetPreset(),
+                    textBoxDetailsURL.MaxLength, textBoxStateURL.MaxLength,
+                    textBoxLargeURL.MaxLength, textBoxSmallURL.MaxLength,
+                    textBoxButton1URL.MaxLength, textBoxButton2URL.MaxLength);
+
+                // The original code normalized the URL-ish settings fields in place as it went;
+                // the builder normalizes a copy, so the same fields are written back here
+                settings.detailsURL = normalized.DetailsURL;
+                settings.stateURL = normalized.StateURL;
+                settings.largeKey = normalized.LargeKey;
+                settings.largeURL = normalized.LargeURL;
+                settings.smallKey = normalized.SmallKey;
+                settings.smallURL = normalized.SmallURL;
+                settings.button1URL = normalized.Button1URL;
+                settings.button2URL = normalized.Button2URL;
+
+                // The "Updated presence" analytics event reads buttonsList.Count - keep it
+                // mirroring the buttons of the last successful build. (The original code cleared
+                // the list before the button processing, so a failed button phase reported 0;
+                // this version reports the previous successful build's count until the next
+                // success — an accepted, analytics-only difference.)
+                buttonsList.Clear();
+                buttonsList.AddRange(rp.Buttons);
             }
-            catch (Exception e)
+            catch (Exception e) when (PresenceBuilder.PhaseOf(e) == PresenceBuilder.FailurePhase.DetailsStateUrls)
             {
                 MessageBox.Show(e.Message, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
 
                 return false;
             }
-
-            try
-            {
-                if (Uri.TryCreate(settings.smallKey, UriKind.Absolute, out tempUri))
-                {
-                    if (PresenceHelpers.IsMpExternalStringOverLimit(tempUri))
-                        throw new ArgumentException("Small");
-
-                    settings.smallKey = tempUri.AbsoluteUri.Replace(tempUri.Host, tempUri.IdnHost);
-                }
-
-                if (Uri.TryCreate(settings.largeKey, UriKind.Absolute, out tempUri))
-                {
-                    if (PresenceHelpers.IsMpExternalStringOverLimit(tempUri))
-                        throw new ArgumentException("Large");
-
-                    settings.largeKey = tempUri.AbsoluteUri.Replace(tempUri.Host, tempUri.IdnHost);
-                }
-
-                settings.largeURL = PresenceHelpers.ProcessURL(settings.largeURL, textBoxLargeURL.MaxLength);
-                settings.smallURL = PresenceHelpers.ProcessURL(settings.smallURL, textBoxSmallURL.MaxLength);
-
-                rp.Assets = new Assets()
-                {
-                    LargeImageKey = PresenceHelpers.Proxify(settings.largeKey),
-                    LargeImageText = settings.largeText,
-                    LargeImageUrl = settings.largeURL,
-                    SmallImageKey = PresenceHelpers.Proxify(settings.smallKey),
-                    SmallImageText = settings.smallText,
-                    SmallImageUrl = settings.smallURL,
-                };
-            }
-            catch (Exception e)
+            catch (Exception e) when (PresenceBuilder.PhaseOf(e) == PresenceBuilder.FailurePhase.Assets)
             {
                 if (e is ArgumentException)
                     MessageBox.Show(Strings.errorInvalidImageURL + " (" + res.GetString("label" + e.Message + ".Text") + ")", Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
@@ -848,42 +816,21 @@ namespace CustomRPC
 
                 return false;
             }
-            finally
-            {
-                Utils.SaveSettings();
-            }
-
-            buttonsList.Clear();
-
-            settings.button1URL = PresenceHelpers.ProcessURL(settings.button1URL, textBoxButton1URL.MaxLength);
-            settings.button2URL = PresenceHelpers.ProcessURL(settings.button2URL, textBoxButton2URL.MaxLength);
-
-            Utils.SaveSettings();
-
-            // This try block technically isn't necessary, except if you screw up URL field processing (ask me how I know)
-            try
-            {
-                if (settings.button1Text != "" && settings.button1URL != "")
-                    buttonsList.Add(new DButton()
-                    {
-                        Label = settings.button1Text,
-                        Url = settings.button1URL
-                    });
-
-                if (settings.button2Text != "" && settings.button2URL != "")
-                    buttonsList.Add(new DButton()
-                    {
-                        Label = settings.button2Text,
-                        Url = settings.button2URL
-                    });
-            }
-            catch
+            catch (Exception e) when (PresenceBuilder.PhaseOf(e) == PresenceBuilder.FailurePhase.Buttons)
             {
                 MessageBox.Show(Strings.errorInvalidURL, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
+
                 return false;
             }
-
-            rp.Buttons = buttonsList.ToArray();
+            finally
+            {
+                // The original saved per-phase: a finally on the assets try + an explicit save
+                // after button-URL processing. The builder normalizes everything up-front, so
+                // one finally covers every exit; on failure paths it rewrites the file with
+                // pre-call values (content-neutral, unlike the original which persisted
+                // partial normalization).
+                Utils.SaveSettings();
+            }
 
             rp.Timestamps = PresenceHelpers.BuildTimestamps((TimestampType)settings.timestamps, timestampConnected, timestampStarted, dateTimePickerTimestampStart.Value, dateTimePickerTimestampEnd.Value, checkBoxTimestampEnd.Checked);
 
@@ -1163,6 +1110,43 @@ namespace CustomRPC
         }
 
         /// <summary>
+        /// Maps the current settings into a Preset. Shared by the .crp export and
+        /// <see cref="SetPresence"/> (previously the same initializer was inlined in the
+        /// SavePreset serializer call).
+        /// </summary>
+        /// <returns>The Preset mirroring the current settings.</returns>
+        private Preset GetPreset()
+        {
+            return new Preset()
+            {
+                ID = settings.id,
+                Type = settings.type,
+                Display = settings.display,
+                Name = settings.name,
+                Details = settings.details,
+                DetailsURL = settings.detailsURL,
+                State = settings.state,
+                StateURL = settings.stateURL,
+                PartySize = (int)settings.partySize,
+                PartyMax = (int)settings.partyMax,
+                Timestamps = settings.timestamps,
+                CustomTimestamp = settings.customTimestamp,
+                CustomTimestampEndEnabled = settings.customTimestampEndEnabled,
+                CustomTimestampEnd = settings.customTimestampEnd,
+                LargeKey = settings.largeKey,
+                LargeText = settings.largeText,
+                LargeURL = settings.largeURL,
+                SmallKey = settings.smallKey,
+                SmallText = settings.smallText,
+                SmallURL = settings.smallURL,
+                Button1Text = settings.button1Text,
+                Button1URL = settings.button1URL,
+                Button2Text = settings.button2Text,
+                Button2URL = settings.button2URL,
+            };
+        }
+
+        /// <summary>
         /// Called when you press Save Preset button.
         /// </summary>
         private void SavePreset(object sender, EventArgs e)
@@ -1182,33 +1166,7 @@ namespace CustomRPC
                 {
                     using (var file = presetFile.OpenFile())
                     {
-                        xs.Serialize(file, new Preset()
-                        {
-                            ID = settings.id,
-                            Type = settings.type,
-                            Display = settings.display,
-                            Name = settings.name,
-                            Details = settings.details,
-                            DetailsURL = settings.detailsURL,
-                            State = settings.state,
-                            StateURL = settings.stateURL,
-                            PartySize = (int)settings.partySize,
-                            PartyMax = (int)settings.partyMax,
-                            Timestamps = settings.timestamps,
-                            CustomTimestamp = settings.customTimestamp,
-                            CustomTimestampEndEnabled = settings.customTimestampEndEnabled,
-                            CustomTimestampEnd = settings.customTimestampEnd,
-                            LargeKey = settings.largeKey,
-                            LargeText = settings.largeText,
-                            LargeURL = settings.largeURL,
-                            SmallKey = settings.smallKey,
-                            SmallText = settings.smallText,
-                            SmallURL = settings.smallURL,
-                            Button1Text = settings.button1Text,
-                            Button1URL = settings.button1URL,
-                            Button2Text = settings.button2Text,
-                            Button2URL = settings.button2URL,
-                        });
+                        xs.Serialize(file, GetPreset());
                     }
 
                     Analytics.TrackEvent("Saved a preset");
