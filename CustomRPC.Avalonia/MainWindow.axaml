@@ -1,0 +1,120 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CustomRPC.Avalonia.MainWindow"
+        Title="CustomRP"
+        Width="640" Height="760">
+
+    <!-- MINIMAL Main tab (batch 7): presence fields bound to CustomRPC.Properties.Settings.
+         English literals only — localization is a later batch. NO Send/Disconnect buttons
+         (Discord client wiring comes later; no dead handlers).
+         NOTE: DefaultRowSpacing/DefaultColumnSpacing are Avalonia 12 APIs (not in 11.3), so
+         spacing is done with per-type styles below. (Grid.RowSpacing/ColumnSpacing DO exist
+         in 11.3 and could replace these five styles — a layout change, deferred to the
+         theme/pixel-calibration batch.) -->
+    <Window.Styles>
+        <Style Selector="Grid > TextBlock">
+            <Setter Property="Margin" Value="0,0,12,8"/>
+        </Style>
+        <Style Selector="Grid > TextBox">
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style Selector="Grid > NumericUpDown">
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style Selector="Grid > ComboBox">
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style Selector="Grid > CheckBox">
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style Selector="Grid > StackPanel">
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+    </Window.Styles>
+    <ScrollViewer>
+        <Grid Margin="12"
+              ColumnDefinitions="Auto,*"
+              RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Name:" VerticalAlignment="Center"/>
+            <TextBox Name="nameBox" Grid.Row="0" Grid.Column="1"/>
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Details:" VerticalAlignment="Center"/>
+            <TextBox Name="detailsBox" Grid.Row="1" Grid.Column="1"/>
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Details URL:" VerticalAlignment="Center"/>
+            <TextBox Name="detailsUrlBox" Grid.Row="2" Grid.Column="1"/>
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="State:" VerticalAlignment="Center"/>
+            <TextBox Name="stateBox" Grid.Row="3" Grid.Column="1"/>
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="State URL:" VerticalAlignment="Center"/>
+            <TextBox Name="stateUrlBox" Grid.Row="4" Grid.Column="1"/>
+
+            <TextBlock Grid.Row="5" Grid.Column="0" Text="Party size:" VerticalAlignment="Center"/>
+            <NumericUpDown Name="partySizePicker" Grid.Row="5" Grid.Column="1" Increment="1"/>
+
+            <TextBlock Grid.Row="6" Grid.Column="0" Text="Party max:" VerticalAlignment="Center"/>
+            <NumericUpDown Name="partyMaxPicker" Grid.Row="6" Grid.Column="1" Increment="1"/>
+
+            <TextBlock Grid.Row="7" Grid.Column="0" Text="Timestamps:" VerticalAlignment="Center"/>
+            <ComboBox Name="timestampsComboBox" Grid.Row="7" Grid.Column="1" MinWidth="220">
+                <ComboBoxItem Content="SinceLastConnection"/>
+                <ComboBoxItem Content="SinceStartup"/>
+                <ComboBoxItem Content="LocalTime"/>
+                <ComboBoxItem Content="Custom"/>
+                <ComboBoxItem Content="SincePresenceUpdate"/>
+            </ComboBox>
+
+            <TextBlock Grid.Row="8" Grid.Column="0" Text="Custom timestamp start:" VerticalAlignment="Center"/>
+            <StackPanel Grid.Row="8" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <DatePicker Name="timestampStartDatePicker"/>
+                <TimePicker Name="timestampStartTimePicker" ClockIdentifier="24HourClock"/>
+            </StackPanel>
+
+            <CheckBox Name="timestampEndCheckBox" Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="2"
+                      Content="Custom end timestamp"/>
+
+            <TextBlock Grid.Row="10" Grid.Column="0" Text="Custom timestamp end:" VerticalAlignment="Center"/>
+            <StackPanel Grid.Row="10" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <DatePicker Name="timestampEndDatePicker"/>
+                <TimePicker Name="timestampEndTimePicker" ClockIdentifier="24HourClock"/>
+            </StackPanel>
+
+            <TextBlock Grid.Row="11" Grid.Column="0" Text="Large image key:" VerticalAlignment="Center"/>
+            <TextBox Name="largeKeyBox" Grid.Row="11" Grid.Column="1"/>
+
+            <TextBlock Grid.Row="12" Grid.Column="0" Text="Large image text:" VerticalAlignment="Center"/>
+            <TextBox Name="largeTextBox" Grid.Row="12" Grid.Column="1"/>
+
+            <TextBlock Grid.Row="13" Grid.Column="0" Text="Large image URL:" VerticalAlignment="Center"/>
+            <TextBox Name="largeUrlBox" Grid.Row="13" Grid.Column="1"/>
+
+            <TextBlock Grid.Row="14" Grid.Column="0" Text="Small image key:" VerticalAlignment="Center"/>
+            <TextBox Name="smallKeyBox" Grid.Row="14" Grid.Column="1"/>
+
+            <TextBlock Grid.Row="15" Grid.Column="0" Text="Small image text:" VerticalAlignment="Center"/>
+            <TextBox Name="smallTextBox" Grid.Row="15" Grid.Column="1"/>
+
+            <TextBlock Grid.Row="16" Grid.Column="0" Text="Small image URL:" VerticalAlignment="Center"/>
+            <TextBox Name="smallUrlBox" Grid.Row="16" Grid.Column="1"/>
+
+            <TextBlock Grid.Row="17" Grid.Column="0" Text="Button 1 text:" VerticalAlignment="Center"/>
+            <TextBox Name="button1TextBox" Grid.Row="17" Grid.Column="1"/>
+
+            <TextBlock Grid.Row="18" Grid.Column="0" Text="Button 1 URL:" VerticalAlignment="Center"/>
+            <TextBox Name="button1UrlBox" Grid.Row="18" Grid.Column="1"/>
+
+            <TextBlock Grid.Row="19" Grid.Column="0" Text="Button 2 text:" VerticalAlignment="Center"/>
+            <TextBox Name="button2TextBox" Grid.Row="19" Grid.Column="1"/>
+
+            <TextBlock Grid.Row="20" Grid.Column="0" Text="Button 2 URL:" VerticalAlignment="Center"/>
+            <TextBox Name="button2UrlBox" Grid.Row="20" Grid.Column="1"/>
+
+            <TextBlock Name="statusTextBlock" Grid.Row="21" Grid.Column="0" Grid.ColumnSpan="2"
+                       Text="Status: not connected (Discord client wiring comes in a later batch)"
+                       TextWrapping="Wrap" FontStyle="Italic"/>
+        </Grid>
+    </ScrollViewer>
+
+</Window>

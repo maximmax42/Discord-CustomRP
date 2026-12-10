@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>CustomRPC.Avalonia</RootNamespace>
+    <!-- AssemblyName CustomRPC.Avalonia (not CustomRP.exe): dev-cycle exe name, keeps the
+         user.config _Url_ folder prefix distinct from the net48 app's CustomRP.exe_Url_*;
+         packaging can rename later. -->
+    <AssemblyName>CustomRPC.Avalonia</AssemblyName>
+    <!-- Lets the net10.0-windows TFM restore/build on non-Windows machines (dotnet build on
+         Linux for CI/dev verification); has no effect when building on Windows. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CustomRPC.Core\CustomRPC.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Diagnostics" Version="11.3.23" Condition="'$(Configuration)' == 'Debug'" />
+    <!-- SPIKE-PINNED (do not bump): provides System.Configuration.ApplicationSettingsBase on
+         net10.0-windows for the verbatim-copied CustomRPC.Properties.Settings class. -->
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.0" />
+  </ItemGroup>
+
+</Project>
