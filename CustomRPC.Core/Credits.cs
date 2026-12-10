@@ -163,6 +163,7 @@ namespace CustomRPC.Core
         static Person MridunGupta = new Person { Name = "Mridun Gupta", Url = "https://contact.mridungupta.eu.org" };
         static Person Murat_Efendi = new Person { Name = "Murat_Efendi" };
         static Person Mykm = new Person { Name = "Mykm", Url = "https://github.com/yumiruuwu" };
+        static Person NECOdes = new Person { Name = "NECOdes" };
         static Person NicolaOcchipinti = new Person { Name = "Nicola Occhipinti" };
         static Person NoahPombas = new Person { Name = "Noah Pombas", Url = "https://noahpombas.ch" };
         static Person OHMKUB = new Person { Name = "OHMKUB" };
@@ -364,6 +365,7 @@ namespace CustomRPC.Core
                         new Person { Name = "Nima", Url = "https://github.com/nima-globals/" },
                         new Person { Name = "Sunnystew" },
                         new Person { Name = "Nythsha" },
+                        NECOdes,
                     }
                 },
                 new Language {
@@ -402,6 +404,7 @@ namespace CustomRPC.Core
                         new Person { Name = "CercleRouge1" },
                         new Person { Name = "VaporCorp" }, // Account deleted
                         new Person { Name = "jojoblackFr" },
+                        NECOdes,
                         new Person { Name = "Prototyx5" }, // 0 translations
                         new Person { Name = "SkyDream" }, // 0 translations
                     }
@@ -886,7 +889,7 @@ namespace CustomRPC.Core
             LanguageProgress["et"] = "90.76";
             LanguageProgress["fil"] = "99.16";
             LanguageProgress["fi"] = "90.76";
-            LanguageProgress["fr"] = "99.16";
+            LanguageProgress["fr"] = "100";
             LanguageProgress["gl"] = "81.51";
             LanguageProgress["ka"] = "90.76";
             LanguageProgress["de"] = "99.16";
@@ -912,7 +915,7 @@ namespace CustomRPC.Core
             LanguageProgress["mn"] = "83.19";
             LanguageProgress["no"] = "82.35";
             LanguageProgress["pa"] = "99.16";
-            LanguageProgress["fa"] = "99.16";
+            LanguageProgress["fa"] = "100";
             LanguageProgress["pl"] = "99.16";
             LanguageProgress["pt"] = "99.16";
             LanguageProgress["pt-br"] = "99.16";

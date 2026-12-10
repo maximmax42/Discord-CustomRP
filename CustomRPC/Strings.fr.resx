@@ -210,4 +210,7 @@ Cette action est irréversible.</value>
   <data name="presenceTypeCompeting" xml:space="preserve">
     <value>En compétition</value>
   </data>
+  <data name="errorFetchingAssets" xml:space="preserve">
+    <value>Échec de la récupération des ressources.</value>
+  </data>
 </root>
