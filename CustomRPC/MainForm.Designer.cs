@@ -890,7 +890,7 @@
             this.numericUpDownPartySize.ForeColor = System.Drawing.Color.White;
             resources.ApplyResources(this.numericUpDownPartySize, "numericUpDownPartySize");
             this.numericUpDownPartySize.Maximum = new decimal(new int[] {
-            2147483647,
+            10000,
             0,
             0,
             0});
@@ -905,7 +905,7 @@
             this.numericUpDownPartyMax.ForeColor = System.Drawing.Color.White;
             resources.ApplyResources(this.numericUpDownPartyMax, "numericUpDownPartyMax");
             this.numericUpDownPartyMax.Maximum = new decimal(new int[] {
-            2147483647,
+            10000,
             0,
             0,
             0});
